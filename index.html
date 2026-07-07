@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFSTATION: Solo Leveling (B1)</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sys: {
+                            bg: '#050508',
+                            panel: 'rgba(10, 15, 25, 0.85)',
+                            cyan: '#00f6ff',
+                            cyanGlow: 'rgba(0, 246, 255, 0.3)',
+                            text: '#e2e8f0',
+                            muted: '#64748b',
+                            red: '#ef4444',
+                            redGlow: 'rgba(239, 68, 68, 0.4)'
+                        }
+                    },
+                    fontFamily: {
+                        epic: ['Orbitron', 'sans-serif'],
+                        ui: ['"Share Tech Mono"', 'monospace'],
+                        base: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ==================================================================
+           WOLFSTATION ENGINE - THE SYSTEM THEME
+           ================================================================== */
+        
+        :root {
+            --bg-main: #050508;
+            --panel-bg: rgba(10, 15, 25, 0.85);
+            --text-main: #e2e8f0;
+            --text-muted: #64748b;
+            --accent: #00f6ff; /* System Neon Cyan */
+            --accent-glow: rgba(0, 246, 255, 0.3);
+            --border-color: #0c4a6e;
+            --font-epic: 'Orbitron', sans-serif;
+            --font-ui: 'Share Tech Mono', monospace;
+            --font-base: 'Inter', sans-serif;
+            --shadow: 0 0 15px rgba(0, 246, 255, 0.1);
+        }
+
+        body.theme-dungeon {
+            --bg-main: #0a0000;
+            --panel-bg: rgba(20, 5, 5, 0.9);
+            --text-main: #f8fafc;
+            --text-muted: #991b1b;
+            --accent: #ef4444; /* Dungeon Red */
+            --accent-glow: rgba(239, 68, 68, 0.5);
+            --border-color: #7f1d1d;
+            --shadow: 0 0 25px rgba(239, 68, 68, 0.3);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-base);
+            transition: all 0.5s ease-in-out;
+            overflow: hidden;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* Subtle grid background */
+        body::after {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+            background-image: linear-gradient(rgba(0, 246, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 246, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px; opacity: 0.8;
+        }
+        body.theme-dungeon::after {
+            background-image: linear-gradient(rgba(239, 68, 68, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(239, 68, 68, 0.04) 1px, transparent 1px);
+        }
+
+        .slide { display: none; opacity: 0; width: 100%; min-height: 100%; flex-direction: column; padding: 1.5rem; position: relative; z-index: 10; }
+        .slide.active { display: flex; animation: systemBoot 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .slide.active::before, .slide.active::after { content: ''; margin: auto; }
+        
+        .page-content { margin: 0 auto; width: 100%; max-width: 1000px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; flex-shrink: 0; padding: 2rem 0; }
+
+        @keyframes systemBoot { 0% { opacity: 0; transform: translateY(10px); filter: brightness(2) contrast(1.5); } 100% { opacity: 1; transform: translateY(0); filter: brightness(1) contrast(1); } }
+
+        /* --- UI Panels --- */
+        .ws-panel {
+            background-color: var(--panel-bg); backdrop-filter: blur(12px); border: 2px solid var(--border-color);
+            box-shadow: inset 0 0 10px rgba(255,255,255,0.02), var(--shadow);
+            border-radius: 4px; transition: all 0.4s ease;
+            position: relative;
+        }
+        .ws-panel::before {
+            content: ''; position: absolute; top: -2px; left: -2px; width: 20px; height: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow);
+        }
+        .ws-panel::after {
+            content: ''; position: absolute; bottom: -2px; right: -2px; width: 20px; height: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* --- Typography --- */
+        h1, h2, h3 { font-family: var(--font-epic); }
+        .font-ui { font-family: var(--font-ui); }
+
+        /* --- Buttons --- */
+        .ws-btn {
+            background-color: rgba(0,0,0,0.5); color: var(--accent);
+            font-family: var(--font-epic); font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+            border-radius: 2px; transition: all 0.2s; border: 1px solid var(--accent); cursor: pointer;
+            box-shadow: inset 0 0 10px var(--accent-glow);
+        }
+        .ws-btn:hover { background-color: var(--accent); color: var(--bg-main); box-shadow: 0 0 20px var(--accent-glow); transform: scale(1.02); }
+
+        /* --- Match Game (Inventory) --- */
+        .match-btn { width: 100%; padding: 1.25rem; text-align: left; border: 1px solid var(--border-color); border-radius: 2px; background: rgba(0,0,0,0.6); cursor: pointer; transition: all 0.2s; font-family: var(--font-ui); font-weight: 700; color: var(--text-main); font-size: 1.1rem; }
+        .match-btn:hover:not(.matched) { border-color: var(--accent); background: rgba(0, 246, 255, 0.05); }
+        .match-btn.selected { border-color: var(--accent); background: rgba(0, 246, 255, 0.15); color: var(--accent); box-shadow: inset 0 0 15px var(--accent-glow); transform: translateX(5px); }
+        .match-btn.matched { border-color: #10b981; background: rgba(16, 185, 129, 0.1); color: #10b981; pointer-events: none; }
+        
+        @keyframes shakeError { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); border-color: red; } 50% { transform: translateX(5px); border-color: red; } 75% { transform: translateX(-5px); border-color: red; } }
+        .error-shake { animation: shakeError 0.4s ease; }
+
+        .follow-up-box { background: rgba(0,0,0,0.6); border-left: 3px solid var(--accent); padding: 1.5rem; margin-top: 1rem; text-align: left; font-family: var(--font-base); }
+
+        /* --- THE WOW MECHANIC (SYSTEM AWAKENING) --- */
+        #awaken-layer {
+            position: fixed; inset: 0; background: #000; z-index: 9999;
+            display: none; opacity: 1; pointer-events: none;
+            justify-content: center; align-items: center; flex-direction: column;
+        }
+        .awaken-active { display: flex !important; animation: systemFlash 4s forwards; }
+        .sys-msg { font-family: var(--font-ui); color: #00f6ff; font-size: 2rem; border: 2px solid #00f6ff; padding: 2rem; background: rgba(0, 246, 255, 0.1); box-shadow: 0 0 30px rgba(0, 246, 255, 0.4); text-align: center; opacity: 0; animation: typeMsg 3.5s forwards; }
+        
+        @keyframes systemFlash { 0% { opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }
+        @keyframes typeMsg { 10% { opacity: 1; transform: scale(0.9); } 20% { transform: scale(1); } 90% { opacity: 1; } 100% { opacity: 0; } }
+
+        /* --- Damage & Praise (HUD) --- */
+        #damage-overlay { position: fixed; inset: 0; z-index: 9998; background: rgba(239, 68, 68, 0.3); pointer-events: none; opacity: 0; transition: opacity 0.1s ease; }
+        @keyframes shakeScreen { 0%, 100% { transform: translate(0, 0); } 10%, 30%, 50%, 70%, 90% { transform: translate(-10px, -5px); } 20%, 40%, 60%, 80% { transform: translate(10px, 5px); } }
+        .screen-shake { animation: shakeScreen 0.4s ease-in-out; }
+
+        @keyframes levelUpToast { 0% { transform: translate(-50%, 50px) scale(0.5); opacity: 0; } 15%, 85% { transform: translate(-50%, 0) scale(1); opacity: 1; filter: drop-shadow(0 0 20px var(--accent-glow)); } 100% { transform: translate(-50%, -50px) scale(0.5); opacity: 0; } }
+        .toast-anim { animation: levelUpToast 3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* --- Grammar Lever --- */
+        .switch-container { display: flex; align-items: center; justify-content: center; gap: 2rem; margin: 2rem 0; }
+        .toggle-switch { position: relative; display: inline-block; width: 80px; height: 40px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; inset: 0; background-color: rgba(255,255,255,0.1); border: 2px solid var(--border-color); transition: .4s; border-radius: 4px; }
+        .slider:before { position: absolute; content: ""; height: 28px; width: 34px; left: 4px; bottom: 4px; background-color: var(--text-muted); transition: .4s; border-radius: 2px; }
+        input:checked + .slider { border-color: var(--accent); box-shadow: inset 0 0 10px var(--accent-glow); }
+        input:checked + .slider:before { transform: translateX(34px); background-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+
+        /* --- Rapid Fire Timer --- */
+        .timer-circle { width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 3rem; font-family: var(--font-epic); color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); margin: 0 auto 2rem; position: relative; }
+        .timer-circle.danger { color: #ef4444; border-color: #ef4444; box-shadow: 0 0 20px rgba(239, 68, 68, 0.5); animation: pulseDanger 1s infinite; }
+        @keyframes pulseDanger { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+        /* --- Voice Note / Voice Comm --- */
+        .record-pulse { animation: recPulse 1.5s infinite alternate; }
+        @keyframes recPulse { 0% { box-shadow: 0 0 0 0px rgba(0, 246, 255, 0.5); } 100% { box-shadow: 0 0 0 20px rgba(0, 246, 255, 0); } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 2px; }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden selection:bg-[var(--accent)] selection:text-[var(--bg-main)]">
+
+    <!-- INITIALIZATION SCREEN -->
+    <div id="loading-screen" class="fixed inset-0 bg-[#050508] z-[10000] flex flex-col items-center justify-center transition-opacity duration-700">
+        <h1 class="font-epic text-5xl md:text-7xl font-black text-[#00f6ff] tracking-[0.2em] mb-8 drop-shadow-[0_0_15px_rgba(0,246,255,0.5)]">THE SYSTEM</h1>
+        <div class="w-64 bg-gray-900 h-2 rounded border border-[#00f6ff] mb-8 relative overflow-hidden">
+            <div id="load-bar" class="h-full bg-[#00f6ff] w-0 transition-all duration-1000 shadow-[0_0_10px_#00f6ff]"></div>
+        </div>
+        <button id="start-app-btn" onclick="dismissLoading()" class="hidden ws-btn px-10 py-4 text-xl">ACCEPT QUEST</button>
+    </div>
+
+    <!-- DAMAGE OVERLAY -->
+    <div id="damage-overlay"></div>
+
+    <!-- SYSTEM AWAKENING LAYER -->
+    <div id="awaken-layer">
+        <div class="sys-msg">
+            <p class="mb-4">"THE HIDDEN REQUIREMENTS HAVE BEEN MET."</p>
+            <p class="text-white text-3xl mt-6">[ YOU HAVE AWAKENED AS A PLAYER ]</p>
+        </div>
+    </div>
+
+    <!-- ACHIEVEMENT TOAST -->
+    <div id="praise-popup" class="fixed top-[15%] left-1/2 hidden z-[10000] pointer-events-none transform -translate-x-1/2">
+        <div class="ws-panel px-8 py-5 flex items-center gap-4 bg-black border-l-4 border-l-[var(--accent)]">
+            <span id="praise-icon" class="text-4xl">🌟</span>
+            <div class="flex flex-col">
+                <span class="text-[10px] text-gray-400 font-ui uppercase tracking-widest">System Message</span>
+                <span id="praise-text" class="text-[var(--accent)] font-black text-2xl uppercase tracking-widest font-epic"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP HUD -->
+    <header class="h-16 shrink-0 bg-[#050508]/90 backdrop-blur-xl border-b border-[var(--border-color)] z-40 flex items-center justify-between px-4 md:px-8 relative shadow-md">
+        <!-- Player Info -->
+        <div class="flex items-center gap-4 md:gap-8">
+            <div class="flex flex-col">
+                <span class="font-ui text-[10px] text-gray-500 uppercase tracking-widest">Player</span>
+                <span class="font-epic font-bold text-sm md:text-lg text-white tracking-widest" id="hud-student-name">LVL 1 - UNKNOWN</span>
+            </div>
+            <div class="h-8 w-px bg-gray-800"></div>
+            <div class="flex items-center gap-1" id="hud-hp-container">
+                <span class="text-[var(--accent)] text-lg hp-heart">❤️</span>
+                <span class="text-[var(--accent)] text-lg hp-heart">❤️</span>
+                <span class="text-[var(--accent)] text-lg hp-heart">❤️</span>
+            </div>
+        </div>
+
+        <!-- Central Title -->
+        <h1 class="font-epic font-black tracking-[0.3em] text-lg text-[var(--accent)] uppercase hidden md:block drop-shadow-[0_0_8px_var(--accent-glow)] text-center absolute left-1/2 transform -translate-x-1/2" id="header-title">SOLO LEVELING</h1>
+
+        <!-- Teacher Tools & Notes -->
+        <div class="flex items-center gap-3 md:gap-5">
+            <div class="flex items-center gap-2 border border-[var(--border-color)] bg-black px-3 py-1.5 hidden lg:flex shadow-inner">
+                <span class="text-[10px] text-[var(--accent)] font-bold mr-2 uppercase tracking-widest font-ui">Admin:</span>
+                <button onclick="triggerPraise('LEVEL UP!', '🔺'); addXP(500);" class="text-lg hover:scale-125 transition-transform" title="Level Up">🔺</button>
+                <button onclick="triggerPraise('QUEST CLEARED!', '🏆'); addXP(1000);" class="text-lg hover:scale-125 transition-transform" title="Quest Cleared">🏆</button>
+                <button onclick="triggerPraise('SYSTEM APPROVED', '✔️'); addXP(200);" class="text-lg hover:scale-125 transition-transform" title="Approved">✔️</button>
+            </div>
+            <div class="flex flex-col text-right">
+                <span class="font-ui text-[10px] text-gray-500 uppercase tracking-widest">EXP</span>
+                <span class="font-epic font-bold text-sm text-[var(--accent)]" id="hud-xp">0</span>
+            </div>
+            <button onclick="toggleNotepad()" class="font-bold text-[10px] md:text-xs uppercase tracking-widest text-[var(--text-muted)] hover:text-[var(--accent)] font-ui ml-2">[ Inventory ]</button>
+        </div>
+    </header>
+
+    <!-- MAIN AREA -->
+    <main class="flex-1 overflow-y-auto w-full relative z-10 scroll-smooth">
+        <div class="w-full h-full relative" id="slides-container">
+            
+            <!-- PAGE 1: COVER -->
+            <section class="slide active p-4 md:p-8">
+                <div class="page-content">
+                    <div class="w-full max-w-sm aspect-square ws-panel p-2 mb-8 mx-auto flex justify-center bg-black overflow-hidden relative group">
+                        <!-- Nova imagem solicitada do Spotify -->
+                        <img src="https://i.scdn.co/image/ab67616d00001e0249bd6553f86f900151c90f41" alt="Solo Leveling Portrait" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-700 filter contrast-125">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                    </div>
+                    
+                    <span class="text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase text-black mb-3 px-4 py-1 font-ui bg-[var(--accent)] border border-[var(--accent)] shadow-[0_0_10px_var(--accent-glow)]">CEFR LEVEL: B1 (INTERMEDIATE)</span>
+                    <h1 class="text-5xl md:text-7xl font-black uppercase tracking-widest mb-4 text-white font-epic drop-shadow-[0_0_15px_var(--accent-glow)]">SOLO LEVELING</h1>
+                    <h2 class="text-xl md:text-2xl font-bold text-gray-400 mb-10 uppercase tracking-widest font-ui">The System Rules</h2>
+                    
+                    <button onclick="nextSlide()" class="ws-btn text-xl px-12 py-4">ENTER DUNGEON</button>
+                </div>
+            </section>
+
+            <!-- PAGE 2: PLAYER REGISTRATION -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">System Prompt</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-10 text-white">Player Registration</h1>
+                    
+                    <div class="ws-panel p-8 md:p-12 max-w-lg w-full mx-auto text-center border-t-4 border-t-[var(--accent)]">
+                        <p class="text-lg text-gray-300 mb-8 font-ui">"Enter your Player ID to bind to the System."</p>
+                        <input type="text" id="student-name-input" placeholder="Enter Hunter Name..." class="w-full p-4 bg-black border border-gray-700 text-white text-center font-bold text-xl mb-8 focus:outline-none focus:border-[var(--accent)] focus:shadow-[0_0_15px_var(--accent-glow)] transition-all font-epic uppercase tracking-widest">
+                        <button onclick="registerStudent()" class="ws-btn px-8 py-4 w-full text-lg">REGISTER</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 3: WARM UP 1 (DAILY QUEST) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Warm-Up</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-8 text-white">The Daily Quest</h1>
+                    
+                    <div class="ws-panel p-10 max-w-4xl w-full text-center mx-auto">
+                        <span class="text-6xl mb-6 block text-[var(--accent)] drop-shadow-[0_0_15px_var(--accent-glow)]">📝</span>
+                        <p class="text-2xl font-bold mb-8 leading-relaxed text-white">
+                            "In games, players have 'Daily Quests' (tasks they must do every day to get stronger). What is a 'Daily Quest' in your real life that you hate doing, but you know it helps you?"
+                        </p>
+                        <div class="follow-up-box mx-auto max-w-xl">
+                            <p class="font-bold text-[var(--accent)] text-xs uppercase tracking-widest mb-2 font-ui">🗣️ Player Prompt:</p>
+                            <p class="italic text-lg text-gray-300">"My real-life daily quest is... I hate it because... but it helps me..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 4: WARM UP 2 (PRESSURE) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Warm-Up</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-8 text-white">Under Pressure</h1>
+                    
+                    <div class="ws-panel p-10 max-w-4xl w-full text-center mx-auto">
+                        <span class="text-6xl mb-6 block opacity-80">⚠️</span>
+                        <p class="text-2xl font-bold mb-8 leading-relaxed text-white">
+                            "Sung Jinwoo is known as the 'Weakest Hunter'. When you are in a difficult or stressful situation (like a hard test or a problem at work), do you feel like the weakest person in the room, or do you become stronger?"
+                        </p>
+                        <div class="follow-up-box mx-auto max-w-xl">
+                            <p class="font-bold text-[var(--accent)] text-xs uppercase tracking-widest mb-2 font-ui">🗣️ Player Prompt:</p>
+                            <p class="italic text-lg text-gray-300">"Under pressure, I usually feel... because..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 5: ACTIVE LEXICON (MATCHING GAME) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Inventory Check</h2>
+                    <h1 class="text-4xl md:text-5xl font-black font-epic uppercase tracking-widest mb-4 text-white">RPG Lexicon</h1>
+                    <p class="text-lg text-gray-400 mb-8 font-medium">Match the gaming terms with their definitions to unlock the next level.</p>
+
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto items-stretch">
+                        <!-- Words -->
+                        <div class="flex-1 space-y-4" id="lex-words">
+                            <button class="match-btn word-btn" data-match="1" onclick="handleMatchSelect(this, 'word')">Dungeon</button>
+                            <button class="match-btn word-btn" data-match="2" onclick="handleMatchSelect(this, 'word')">Level Up</button>
+                            <button class="match-btn word-btn" data-match="3" onclick="handleMatchSelect(this, 'word')">Quest</button>
+                            <button class="match-btn word-btn" data-match="4" onclick="handleMatchSelect(this, 'word')">Penalty</button>
+                        </div>
+                        <!-- Definitions (Mixed) -->
+                        <div class="flex-1 space-y-4" id="lex-defs">
+                            <button class="match-btn def-btn text-sm" data-match="3" onclick="handleMatchSelect(this, 'def')">A specific mission or task given to a player to complete.</button>
+                            <button class="match-btn def-btn text-sm" data-match="1" onclick="handleMatchSelect(this, 'def')">A dark, dangerous underground place full of monsters.</button>
+                            <button class="match-btn def-btn text-sm" data-match="4" onclick="handleMatchSelect(this, 'def')">A punishment you receive when you fail a rule or mission.</button>
+                            <button class="match-btn def-btn text-sm" data-match="2" onclick="handleMatchSelect(this, 'def')">To become stronger or better after gaining enough experience.</button>
+                        </div>
+                    </div>
+                    
+                    <div id="lex-success" class="hidden mt-8 w-full max-w-5xl mx-auto text-left">
+                        <div class="ws-panel p-6 border-l-4 border-[var(--accent)]">
+                            <p class="text-[var(--accent)] font-bold font-ui uppercase tracking-widest text-xl mb-4 animate-pulse">>> SKILLS UNLOCKED.</p>
+                            <p class="text-white text-lg font-medium italic">"In real life, how can someone <strong class="text-[var(--accent)]">Level Up</strong> their career or their English?"</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 6: THE LORE -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">The Lore</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-8 text-white">The Weakest Hunter</h1>
+                    
+                    <div class="ws-panel p-8 md:p-12 max-w-5xl w-full text-left mx-auto flex flex-col md:flex-row gap-8 items-center">
+                        <div class="flex-1">
+                            <p class="text-2xl font-black text-[var(--accent)] mb-4 font-epic tracking-widest">World Background</p>
+                            <p class="text-lg text-gray-300 mb-6 leading-relaxed">
+                                Magic portals called "Gates" started opening in the real world. Inside these gates are <strong class="text-white">Dungeons</strong> full of monsters. 
+                                Some humans awakened with magic powers and became "Hunters" to fight them.
+                            </p>
+                            <p class="text-lg text-gray-300 mb-6 leading-relaxed">
+                                Sung Jinwoo is an E-Rank hunter. He is the weakest of them all. He almost dies in every mission. But one day, inside a terrible double-dungeon, he receives a unique opportunity.
+                            </p>
+                        </div>
+                        <div class="flex-1 w-full bg-black border border-gray-800 rounded p-6 text-center shadow-inner">
+                            <span class="text-7xl mb-4 block">🗡️</span>
+                            <p class="text-sm font-ui text-[var(--accent)] uppercase tracking-widest border border-[var(--accent)] px-3 py-1 inline-block">Item: Broken Dagger</p>
+                            <p class="text-gray-500 text-sm mt-4 italic">"He risks his life to pay his mother's hospital bills."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 7: THE AWAKENING (WOW MECHANIC) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <div class="w-full max-w-4xl mx-auto flex flex-col items-center justify-center text-center h-full">
+                        <h2 class="font-ui font-bold tracking-widest mb-4 uppercase text-sm text-[var(--accent)] animate-pulse">System Alert</h2>
+                        <h1 class="text-5xl md:text-7xl font-epic font-black uppercase tracking-widest mb-10 text-white drop-shadow-[0_0_15px_var(--accent-glow)]">Secret Quest Found</h1>
+                        
+                        <div class="ws-panel p-8 max-w-2xl w-full mb-12 border-2 border-red-500 bg-red-900/10">
+                            <p class="text-2xl font-bold text-white mb-4">"You have met all the secret requirements."</p>
+                            <p class="text-xl text-gray-400 font-ui">Do you want to become a Player?</p>
+                        </div>
+                        
+                        <button onclick="triggerSystemAwakening()" class="ws-btn px-12 py-6 text-2xl md:text-3xl w-full max-w-md" id="awaken-btn">
+                            ACCEPT QUEST
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================== -->
+            <!-- THEME SHIFTS TO DUNGEON MODE                   -->
+            <!-- ============================================== -->
+
+            <!-- PAGE 8: THE DUNGEON TRAILER -->
+            <section class="slide p-4 md:p-8 h-full">
+                <div class="page-content h-full w-full max-w-6xl mx-auto">
+                    <h2 class="font-ui font-bold tracking-widest mb-2 uppercase text-xs text-red-500 text-center animate-pulse">[ BOSS ROOM ENTERED ]</h2>
+                    <h1 class="text-4xl md:text-6xl font-epic font-black uppercase tracking-widest mb-8 text-white text-center">Solo Leveling</h1>
+                    
+                    <div class="w-full aspect-video rounded-sm overflow-hidden border-2 border-red-600 bg-black shadow-[0_0_50px_rgba(239,68,68,0.3)] relative shrink-0">
+                        <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/n24l9gvM3XM?rel=0&start=15" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 9: COMPREHENSION CHECK -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-ui font-bold tracking-widest mb-2 uppercase text-xs text-red-500 text-center">Data Analysis</h2>
+                    <h1 class="text-4xl md:text-6xl font-epic font-black uppercase tracking-widest mb-10 text-white text-center">Comprehension</h1>
+                    
+                    <div class="space-y-6 max-w-4xl mx-auto w-full">
+                        <div class="ws-panel p-8 cursor-pointer hover:border-red-500 text-left transition-colors" onclick="this.querySelector('.hidden-ans').classList.toggle('hidden')">
+                            <p class="font-bold text-xl md:text-2xl text-white">Q: What happens when Sung Jinwoo opens the "System" window?</p>
+                            <div class="hidden-ans hidden text-red-400 font-bold text-lg md:text-xl mt-4 border-t border-gray-800 pt-4 font-ui">
+                                > He receives Daily Quests and sees his Stats (Strength, Agility, etc).
+                            </div>
+                        </div>
+                        <div class="ws-panel p-8 cursor-pointer hover:border-red-500 text-left transition-colors" onclick="this.querySelector('.hidden-ans').classList.toggle('hidden')">
+                            <p class="font-bold text-xl md:text-2xl text-white">Q: Is anyone else playing the game, or is he alone?</p>
+                            <div class="hidden-ans hidden text-red-400 font-bold text-lg md:text-xl mt-4 border-t border-gray-800 pt-4 font-ui">
+                                > He is the ONLY one who can see the System and level up. (Solo Leveling).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 10: GRAMMAR 1 (ZERO CONDITIONAL) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">System Mechanics</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-8 text-white">Zero Conditional</h1>
+                    
+                    <div class="ws-panel p-10 max-w-4xl w-full text-left mx-auto border-l-4 border-l-[var(--accent)]">
+                        <p class="text-xl font-bold mb-6 text-white">We use the Zero Conditional to talk about <strong class="text-[var(--accent)]">Facts and Immutable Rules</strong>. Like the absolute rules of a video game.</p>
+                        
+                        <div class="bg-black/60 p-6 rounded mb-6 text-center text-lg font-bold border border-gray-800">
+                            [ IF + <span class="text-green-500">PRESENT SIMPLE</span> ] , [ <span class="text-green-500">PRESENT SIMPLE</span> ]
+                        </div>
+
+                        <ul class="space-y-4 text-lg text-gray-300 font-medium mt-6">
+                            <li><span class="font-ui text-sm text-[var(--accent)] mr-2">[Rule 1]</span> "If you <span class="text-green-400 font-bold">fail</span> the daily quest, you <span class="text-green-400 font-bold">receive</span> a penalty."</li>
+                            <li><span class="font-ui text-sm text-[var(--accent)] mr-2">[Rule 2]</span> "If a hunter <span class="text-green-400 font-bold">dies</span> in the dungeon, they <span class="text-green-400 font-bold">die</span> in real life."</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 11: THE PENALTY ZONE (MINIGAME) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Interactive Challenge</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-8 text-white">The Penalty Zone</h1>
+                    <p class="text-lg text-gray-400 mb-8 font-medium">Complete the System Rule using the Zero Conditional (Present + Present).</p>
+
+                    <div class="ws-panel p-10 max-w-3xl w-full mx-auto border-t-2 border-red-600 bg-red-900/10">
+                        <h3 class="text-xl font-bold mb-8 text-white font-ui uppercase tracking-widest">"If the player ________ 100 push-ups, the system ________ him."</h3>
+                        <div class="space-y-4">
+                            <button onclick="checkMultipleChoice(this, false, 1)" class="w-full p-4 border border-gray-700 bg-black rounded hover:border-[var(--accent)] text-left font-bold transition-all text-white">A) finishes / will reward</button>
+                            <button onclick="checkMultipleChoice(this, true, 1)" class="w-full p-4 border border-gray-700 bg-black rounded hover:border-[var(--accent)] text-left font-bold transition-all text-white">B) finishes / rewards</button>
+                            <button onclick="checkMultipleChoice(this, false, 1)" class="w-full p-4 border border-gray-700 bg-black rounded hover:border-[var(--accent)] text-left font-bold transition-all text-white">C) finish / reward</button>
+                        </div>
+                        <p id="mc-feedback-1" class="mt-8 text-lg font-bold font-ui uppercase tracking-widest hidden"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 12: GRAMMAR 2 (FIRST CONDITIONAL) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">System Mechanics</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-8 text-white">First Conditional</h1>
+                    
+                    <div class="ws-panel p-10 max-w-4xl w-full text-left mx-auto border-l-4 border-l-blue-500">
+                        <p class="text-xl font-bold mb-6 text-white">We use the First Conditional to talk about <strong class="text-blue-400">Future Consequences</strong>. If I do this specific action now, what will happen later?</p>
+                        
+                        <div class="bg-black/60 p-6 rounded mb-6 text-center text-lg font-bold border border-gray-800">
+                            [ IF + <span class="text-green-500">PRESENT SIMPLE</span> ] , [ <span class="text-blue-400">WILL + VERB</span> ]
+                        </div>
+
+                        <ul class="space-y-4 text-lg text-gray-300 font-medium mt-6">
+                            <li><span class="font-ui text-sm text-[var(--accent)] mr-2">[Future Consequence 1]</span> "If I <span class="text-green-400 font-bold">defeat</span> this Boss, I <span class="text-blue-400 font-bold">will level up</span>."</li>
+                            <li><span class="font-ui text-sm text-[var(--accent)] mr-2">[Future Consequence 2]</span> "If we <span class="text-green-400 font-bold">don't close</span> the gate, the monsters <span class="text-blue-400 font-bold">will escape</span>."</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 13: THE GRAMMAR LEVER -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Visual Training</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-8 text-white">Rule vs Consequence</h1>
+                    <p class="text-lg text-gray-400 mb-8 font-medium">Use the toggle to switch between a General Rule (Zero) and a Future Consequence (First).</p>
+
+                    <div class="ws-panel p-12 max-w-3xl w-full mx-auto text-center">
+                        <div class="switch-container">
+                            <span class="font-bold text-lg text-gray-400 font-ui uppercase">Rule (Zero)</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="grammar-lever" onchange="toggleGrammarLever()">
+                                <span class="slider"></span>
+                            </label>
+                            <span class="font-bold text-lg text-[var(--accent)] font-ui uppercase">Future (First)</span>
+                        </div>
+
+                        <div class="min-h-[120px] flex items-center justify-center bg-black/50 border border-gray-800 rounded p-6 mt-8 transition-colors" id="lever-box">
+                            <p id="grammar-sentence-text" class="text-2xl font-bold text-white leading-relaxed">"If you drink a potion, you recover HP."<br><span class="text-sm font-normal text-gray-500 mt-2 block">(This is always true in the game)</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 14: SYSTEM ERROR (FIRST CONDITIONAL PRACTICE) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Interactive Challenge</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-8 text-white text-red-500">System Error</h1>
+                    <p class="text-lg text-gray-400 mb-8 font-medium">The system predictions are corrupted. Choose the correct Future Consequence (First Conditional).</p>
+
+                    <div class="ws-panel p-10 max-w-3xl w-full mx-auto border-2 border-red-600 bg-black">
+                        <h3 class="text-xl font-bold mb-8 text-white font-ui uppercase tracking-widest">"If Jinwoo fights the Cerberus alone, he ________."</h3>
+                        <div class="space-y-4">
+                            <button onclick="checkMultipleChoice(this, false, 2)" class="w-full p-4 border border-gray-700 bg-[#0a0a0a] rounded hover:border-red-500 text-left font-bold transition-all text-white">A) dies</button>
+                            <button onclick="checkMultipleChoice(this, true, 2)" class="w-full p-4 border border-gray-700 bg-[#0a0a0a] rounded hover:border-[var(--accent)] text-left font-bold transition-all text-white">B) will die</button>
+                            <button onclick="checkMultipleChoice(this, false, 2)" class="w-full p-4 border border-gray-700 bg-[#0a0a0a] rounded hover:border-red-500 text-left font-bold transition-all text-white">C) will dies</button>
+                        </div>
+                        <p id="mc-feedback-2" class="mt-8 text-lg font-bold font-ui uppercase tracking-widest hidden"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 15: SENTENCE BUILDER -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Interactive Challenge</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-8 text-white">Code Compiler</h1>
+                    <p class="text-lg text-gray-400 mb-8 font-medium">Click the blocks in the correct order to build a First Conditional sentence.</p>
+
+                    <div class="ws-panel p-10 max-w-4xl mx-auto w-full bg-[#050508]">
+                        <p class="text-gray-500 font-ui mb-4 text-sm uppercase tracking-widest">Target: Se nós vencermos o boss, nós sobreviveremos.</p>
+                        <div id="dropzone" class="min-h-[80px] border-2 border-dashed border-[var(--border-color)] rounded mb-8 p-4 flex flex-wrap gap-2 items-center justify-center bg-black/50"></div>
+                        
+                        <div id="wordbank" class="flex flex-wrap justify-center gap-4 mb-8">
+                            <button class="bg-gray-800 text-white font-bold py-3 px-6 rounded hover:bg-[var(--accent)] hover:text-black border border-gray-600 transition-colors" onclick="moveBuilderWord(this)">survive</button>
+                            <button class="bg-gray-800 text-white font-bold py-3 px-6 rounded hover:bg-[var(--accent)] hover:text-black border border-gray-600 transition-colors" onclick="moveBuilderWord(this)">If</button>
+                            <button class="bg-gray-800 text-white font-bold py-3 px-6 rounded hover:bg-[var(--accent)] hover:text-black border border-gray-600 transition-colors" onclick="moveBuilderWord(this)">the boss ,</button>
+                            <button class="bg-gray-800 text-white font-bold py-3 px-6 rounded hover:bg-[var(--accent)] hover:text-black border border-gray-600 transition-colors" onclick="moveBuilderWord(this)">we</button>
+                            <button class="bg-gray-800 text-white font-bold py-3 px-6 rounded hover:bg-[var(--accent)] hover:text-black border border-gray-600 transition-colors" onclick="moveBuilderWord(this)">will</button>
+                            <button class="bg-gray-800 text-white font-bold py-3 px-6 rounded hover:bg-[var(--accent)] hover:text-black border border-gray-600 transition-colors" onclick="moveBuilderWord(this)">defeat</button>
+                            <button class="bg-gray-800 text-white font-bold py-3 px-6 rounded hover:bg-[var(--accent)] hover:text-black border border-gray-600 transition-colors" onclick="moveBuilderWord(this)">we</button>
+                        </div>
+
+                        <button onclick="checkBuilder()" class="ws-btn px-8 py-4 w-full text-xl">COMPILE CODE</button>
+                        <p id="builder-feedback" class="mt-6 font-bold text-xl hidden font-ui uppercase tracking-widest text-center"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 16: RAPID FIRE (TIMER) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-red-500 animate-pulse">Combat Mode</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-10 text-white">Rapid Fire</h1>
+                    
+                    <div class="ws-panel p-12 max-w-3xl mx-auto w-full text-center border-2 border-red-600 bg-red-900/10">
+                        <div class="timer-circle" id="rapid-timer">15</div>
+                        <p class="text-2xl font-bold text-white leading-relaxed mb-8">
+                            "Quick! A giant monster is breaking the gate! Complete the sentence before the timer ends:"
+                        </p>
+                        <div class="bg-black p-6 rounded border border-red-500 text-left inline-block w-full">
+                            <p class="text-xl text-gray-300 font-medium italic">"If the monster attacks, I <span class="text-[var(--accent)] font-bold">will...</span>"</p>
+                        </div>
+                        <button onclick="startRapidFire()" class="mt-8 ws-btn px-10 py-3 bg-red-600 border-red-600 text-white shadow-[0_0_15px_rgba(239,68,68,0.5)] hover:bg-white hover:text-red-600" id="rapid-btn">START TIMER</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 17: VOICE NOTE SIMULATOR (STATUS REPORT) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Communications</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-8 text-white">Status Report</h1>
+                    <p class="text-lg text-gray-400 mb-8 font-medium">Send an audio message to the Hunters Guild explaining your situation.</p>
+
+                    <div class="ws-panel p-10 max-w-2xl w-full mx-auto text-center flex flex-col items-center">
+                        <div class="w-24 h-24 rounded-full bg-red-600 flex items-center justify-center cursor-pointer transition-all hover:scale-105 border-4 border-black" id="rec-button" onclick="startVoiceSim()">
+                            <span class="text-white text-3xl font-black font-ui">REC</span>
+                        </div>
+                        
+                        <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden mt-8 mb-4">
+                            <div id="voice-progress" class="h-full bg-red-600 w-0 transition-all duration-1000"></div>
+                        </div>
+
+                        <span id="voice-timer" class="font-tech text-white text-lg tracking-widest">00:45</span>
+
+                        <div class="mt-6 text-left w-full border-t border-gray-700 pt-6">
+                            <p class="font-bold text-green-500 font-tech text-xs mb-2 tracking-widest uppercase">🎙️ Prompts to use:</p>
+                            <ul class="text-sm text-gray-300 space-y-2">
+                                <li>"If we don't receive reinforcements, we will..."</li>
+                                <li>"If the boss breaks this shield, we will..."</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 18: COMBAT ROULETTE (REPLACED ROLEPLAY) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Combat Trial</h2>
+                    <h1 class="text-5xl md:text-7xl font-black font-epic uppercase tracking-widest mb-10 text-white">System Roulette</h1>
+                    
+                    <div class="ws-panel p-12 max-w-4xl mx-auto w-full text-center border-t-4 border-[var(--accent)] bg-black/60">
+                        <p class="text-xl font-bold mb-8 text-gray-300">Test your mental reflexes. Draw a random hypothetical scenario and defend your choice using conditional structures!</p>
+                        
+                        <div class="min-h-[160px] flex items-center justify-center bg-black border-2 border-slate-800 rounded-xl p-8 mb-8 shadow-inner overflow-hidden">
+                            <p id="roulette-display" class="text-2xl md:text-3xl font-black text-gray-500 italic transition-colors leading-relaxed">Press SPIN to access a system prompt...</p>
+                        </div>
+
+                        <button id="roulette-btn" onclick="spinRoulette()" class="ws-btn px-12 py-5 text-2xl w-full max-w-md mx-auto flex justify-center items-center gap-3">
+                            <span class="text-3xl">🎲</span> SPIN THE SYSTEM
+                        </button>
+                        <p class="text-sm font-bold text-[var(--accent)] uppercase tracking-widest mt-6 font-ui bg-black/50 inline-block px-4 py-2 rounded border border-gray-800" id="roulette-counter">6 System Challenges Left</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 19: GIVE THE COMMAND -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Interactive Speaking</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-8 text-white">Give the Command</h1>
+                    
+                    <div class="ws-panel p-10 max-w-4xl mx-auto w-full text-center bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')]">
+                        <p class="text-xl font-bold mb-8 text-white leading-relaxed">
+                            Sung Jinwoo can summon defeated enemies to fight for him using the command <span class="text-[var(--accent)] font-epic text-2xl uppercase tracking-widest mx-2">"Arise"</span>.
+                        </p>
+                        <p class="text-lg text-gray-400 mb-10 font-medium">Choose a shadow soldier and give them a First Conditional command:</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+                            <div class="p-6 bg-black border border-gray-700 hover:border-[var(--accent)] transition-colors cursor-pointer group" onclick="triggerPraise('IGRIS SUMMONED!', '🗡️')">
+                                <p class="font-bold text-white mb-2 group-hover:text-[var(--accent)]">🗡️ Igris (The Knight)</p>
+                                <p class="text-sm text-gray-500 italic">"If you protect me, I will..."</p>
+                            </div>
+                            <div class="p-6 bg-black border border-gray-700 hover:border-[var(--accent)] transition-colors cursor-pointer group" onclick="triggerPraise('IRON SUMMONED!', '🛡️')">
+                                <p class="font-bold text-white mb-2 group-hover:text-[var(--accent)]">🛡️ Iron (The Tank)</p>
+                                <p class="text-sm text-gray-500 italic">"If they attack the healer, you will..."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 20: REAL LIFE STATS -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Real Life Application</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-10 text-white">Your Stats</h1>
+                    
+                    <div class="ws-panel p-12 max-w-5xl mx-auto w-full text-center">
+                        <p class="text-2xl font-bold mb-10 text-white leading-relaxed">"If life was a game, what would be your highest stat?"</p>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10 font-ui text-lg uppercase tracking-widest">
+                            <div class="bg-black border border-red-900 text-red-500 p-4 rounded hover:bg-red-900/30 cursor-pointer">Strength</div>
+                            <div class="bg-black border border-green-900 text-green-500 p-4 rounded hover:bg-green-900/30 cursor-pointer">Agility</div>
+                            <div class="bg-black border border-blue-900 text-blue-500 p-4 rounded hover:bg-blue-900/30 cursor-pointer">Intelligence</div>
+                            <div class="bg-black border border-yellow-900 text-yellow-500 p-4 rounded hover:bg-yellow-900/30 cursor-pointer">Charisma</div>
+                        </div>
+                        
+                        <div class="follow-up-box mx-auto max-w-2xl bg-black">
+                            <p class="font-bold text-[var(--accent)] text-xs uppercase tracking-widest mb-2 font-ui">🗣️ Player Prompt:</p>
+                            <p class="italic text-lg text-gray-300">"My highest stat is [ Intelligence ]. If I use it at work, I will..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 21: THE CROSSROADS (BOSS ROOM) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-red-500 animate-pulse">Decision Time</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-epic uppercase tracking-widest mb-8 text-white">The Red Gate</h1>
+                    <p class="text-lg text-gray-400 mb-8 font-medium">You have 30 seconds to make your choice. Defend it.</p>
+
+                    <div class="ws-panel p-10 max-w-5xl mx-auto w-full text-center bg-[#0a0000] border-2 border-red-900 shadow-[0_0_30px_rgba(239,68,68,0.2)]">
+                        <p class="text-xl font-medium text-white mb-10 leading-relaxed max-w-3xl mx-auto">
+                            A Red Gate (Boss Dungeon) opens in your city. If you enter and win, you will gain millions of dollars and magic powers. If you fail, you will die. You don't know the boss's level.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                            <div class="p-8 text-left bg-black border border-gray-700 cursor-pointer hover:border-green-500 transition-colors group" onclick="triggerPraise('SAFE PLAY!', '🛡️')">
+                                <h3 class="text-2xl font-bold mb-4 text-gray-400 group-hover:text-green-500 font-epic uppercase">Option A: Walk Away</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed font-base">It's too risky. If I enter, I will probably die. I prefer a normal, safe life.</p>
+                            </div>
+                            <div class="p-8 text-left bg-black border border-gray-700 cursor-pointer hover:border-red-500 transition-colors group" onclick="triggerPraise('ARROGANT!', '💀')">
+                                <h3 class="text-2xl font-bold mb-4 text-gray-400 group-hover:text-red-500 font-epic uppercase">Option B: Enter the Gate</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed font-base">The reward is too big. If I win, my life will change forever. I take the risk.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 22: HOMEWORK -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Next Mission</h2>
+                    <h1 class="text-5xl md:text-7xl font-black font-epic uppercase tracking-widest mb-10 text-white">Daily Quests</h1>
+                    
+                    <div class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                        <div class="ws-panel p-8 text-left border-gray-700 bg-black">
+                            <h3 class="text-xl font-bold mb-4 uppercase tracking-widest font-ui text-[var(--accent)]">Option A: The Gamer</h3>
+                            <p class="text-base font-medium mb-4 text-gray-300 font-base">Write a short paragraph about what you <span class="text-white font-bold">will do</span> if you win the lottery (First Conditional).</p>
+                        </div>
+                        <div class="ws-panel p-8 text-left border-gray-700 bg-black">
+                            <h3 class="text-xl font-bold mb-4 uppercase tracking-widest font-ui text-[var(--accent)]">Option B: The Hunter</h3>
+                            <p class="text-base font-medium mb-4 text-gray-300 font-base">Write the 3 absolute rules of your life using the <span class="text-white font-bold">Zero Conditional</span> (If I wake up late, I am grumpy).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 23: RATING -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">Mission Complete</h2>
+                    <h1 class="text-5xl md:text-7xl font-black font-epic uppercase tracking-widest mb-10 text-white">Rate the Dungeon</h1>
+                    
+                    <div class="ws-panel p-10 text-center flex flex-col justify-center border border-gray-800 bg-black w-full max-w-2xl mx-auto mb-12">
+                        <p class="mb-6 text-xl font-bold text-gray-400 uppercase tracking-widest font-ui">How difficult was this lesson?</p>
+                        <div class="flex justify-center gap-2 md:gap-4 mb-8">
+                            <button onclick="rate(1)" class="rank-rating text-3xl md:text-5xl font-black font-epic text-gray-700 hover:text-white transition-colors">E</button>
+                            <button onclick="rate(2)" class="rank-rating text-3xl md:text-5xl font-black font-epic text-gray-700 hover:text-white transition-colors">D</button>
+                            <button onclick="rate(3)" class="rank-rating text-3xl md:text-5xl font-black font-epic text-gray-700 hover:text-[var(--accent)] transition-colors">C</button>
+                            <button onclick="rate(4)" class="rank-rating text-3xl md:text-5xl font-black font-epic text-gray-700 hover:text-purple-500 transition-colors">B</button>
+                            <button onclick="rate(5)" class="rank-rating text-4xl md:text-6xl font-black font-epic text-gray-700 hover:text-yellow-500 transition-transform hover:scale-125 filter drop-shadow-md">S</button>
+                        </div>
+                        <div id="rat-hub" class="hidden p-3 bg-[#050508] rounded font-bold text-sm text-center uppercase tracking-widest text-[var(--accent)] w-max mx-auto font-ui border border-gray-800">> RANK ASSIGNED.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 24: CERTIFICATE & DISCONNECT -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-bold font-ui tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">System Logging Out</h2>
+                    <h1 class="text-5xl md:text-7xl font-black font-epic uppercase tracking-widest mb-10 text-white">Save Point</h1>
+                    
+                    <div class="ws-panel p-10 max-w-lg w-full mx-auto bg-black border-2 border-[var(--accent)] text-[var(--accent)] font-ui shadow-[0_0_30px_var(--accent-glow)] mb-10">
+                        <h3 class="text-2xl font-black mb-6 tracking-widest uppercase font-epic">RESULTS SAVED</h3>
+                        <p class="text-lg text-gray-300 leading-relaxed mb-6 font-base">You survived the dungeon and leveled up your English.</p>
+                        <p class="text-xl font-bold">PLAYER: <span id="final-student-name" class="text-white">UNKNOWN</span></p>
+                        <p class="text-xl font-bold">TOTAL EXP: <span id="final-xp-count" class="text-white">0</span></p>
+                    </div>
+
+                    <button onclick="window.location.reload();" class="ws-btn px-12 py-5 text-xl bg-[var(--accent)] text-black hover:bg-white hover:text-black">
+                        LOG OUT SYSTEM
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <footer class="fixed bottom-0 left-0 w-full h-16 md:h-20 bg-[#050508]/90 backdrop-blur-xl border-t border-[var(--border-color)] z-40 flex items-center justify-between px-4 md:px-8 transition-colors duration-500">
+        <div class="hidden md:flex flex-1 items-center gap-2">
+            <span class="font-black text-xl tracking-widest uppercase text-[var(--text-main)] font-epic">WOLFSTATION</span>
+            <span class="text-xs uppercase tracking-widest border-l border-gray-700 pl-2 opacity-50 font-bold font-ui text-[var(--accent)]">B1 Module</span>
+        </div>
+        <div class="flex items-center justify-center flex-1 gap-4 md:gap-6">
+            <button onclick="prevSlide()" id="btn-prev" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-[var(--border-color)] rounded hover:bg-[var(--accent)] hover:text-black transition-colors text-[var(--text-main)] bg-white/5 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-white" title="Previous">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="w-32 md:w-40 bg-black h-2 rounded overflow-hidden border border-gray-800 shadow-inner">
+                <div id="lcd-prog" class="h-full bg-[var(--accent)] w-0 transition-all duration-300 shadow-[0_0_10px_var(--accent)]"></div>
+            </div>
+            <button onclick="nextSlide()" id="btn-next" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-[var(--border-color)] rounded hover:bg-[var(--accent)] hover:text-black transition-colors text-[var(--text-main)] bg-white/5 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-white" title="Next">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+        <div class="flex-1 text-right font-bold tracking-widest uppercase text-sm md:text-lg font-ui text-[var(--text-muted)]">
+            LVL <span id="page-num" class="text-[var(--text-main)] ml-1 font-black">01</span> <span class="opacity-50 text-xs">/ <span id="total-pages">24</span></span>
+        </div>
+    </footer>
+
+    <!-- PLAYER's JOURNAL (NOTEPAD) -->
+    <aside id="notepad-panel" class="fixed top-0 right-0 w-full max-w-md h-full bg-[#050508] border-l-2 border-[var(--accent)] z-50 translate-x-full flex flex-col shadow-[-10px_0px_50px_rgba(0,0,0,0.9)] transition-transform duration-500 text-[var(--accent)] font-ui">
+        <div class="p-6 border-b border-[var(--border-color)] bg-[#0a0f19] flex justify-between items-center shadow-md">
+            <h2 class="font-black uppercase tracking-widest text-lg flex items-center gap-2">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+                Player's Journal
+            </h2>
+            <button onclick="toggleNotepad()" class="text-gray-500 hover:text-white font-black text-3xl px-2 transition-colors">✕</button>
+        </div>
+        <div class="flex gap-2 p-4 bg-[#0a0f19] border-b border-[var(--border-color)]">
+            <button onclick="addNoteTimestamp()" class="flex-1 flex items-center justify-center gap-2 text-xs text-[var(--accent)] border border-[var(--accent)] hover:bg-[var(--accent)] hover:text-black py-2 rounded transition-colors font-bold">TAG</button>
+            <button onclick="clearWhiteboard()" class="flex-1 flex items-center justify-center gap-2 text-xs text-red-500 border border-red-500 hover:bg-red-500 hover:text-black py-2 rounded transition-colors font-bold">WIPE</button>
+            <button onclick="downloadNotes()" class="flex-1 flex items-center justify-center gap-2 text-xs text-black bg-[var(--accent)] hover:brightness-125 py-2 rounded transition-colors font-bold">EXPORT</button>
+        </div>
+        <textarea id="whiteboard-textarea" class="flex-1 w-full bg-transparent p-8 font-ui font-medium text-xl leading-relaxed outline-none resize-none placeholder:text-gray-700 text-[var(--accent)]" placeholder="Record your quests and vocabulary here..."></textarea>
+    </aside>
+    
+    <div id="overlay-dark" class="fixed inset-0 bg-black/70 z-[45] hidden backdrop-blur-md transition-opacity" onclick="toggleNotepad()"></div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let isAwakened = false;
+        let scoreXP = 0;
+        let healthHP = 3;
+        let studentName = "UNKNOWN";
+
+        window.onload = function() {
+            const loadBar = document.getElementById('load-bar');
+            loadBar.style.width = '100%';
+            setTimeout(() => {
+                document.getElementById('start-app-btn').classList.remove('hidden');
+            }, 800);
+        };
+
+        function dismissLoading() {
+            const screen = document.getElementById('loading-screen');
+            screen.style.opacity = '0';
+            setTimeout(() => { screen.style.display = 'none'; }, 500);
+        }
+
+        function registerStudent() {
+            const inputVal = document.getElementById('student-name-input').value.trim();
+            if (inputVal !== "") {
+                studentName = inputVal.toUpperCase();
+                document.getElementById('hud-student-name').innerText = "LVL 1 - " + studentName;
+                document.getElementById('final-student-name').innerText = studentName;
+                triggerPraise("PLAYER REGISTERED", "📝");
+                addXP(100);
+                setTimeout(() => nextSlide(), 1500);
+            } else {
+                takeDamage();
+            }
+        }
+
+        function addXP(amount) {
+            scoreXP += amount;
+            const xpEl = document.getElementById('hud-xp');
+            xpEl.innerText = scoreXP;
+            xpEl.classList.add('scale-150', 'text-white');
+            setTimeout(() => xpEl.classList.remove('scale-150', 'text-white'), 300);
+            document.getElementById('final-xp-count').innerText = scoreXP;
+        }
+
+        function takeDamage() {
+            if (healthHP > 0) healthHP--;
+            const hearts = document.querySelectorAll('.hp-heart');
+            hearts.forEach((h, i) => {
+                if (i >= healthHP) h.classList.replace('text-[var(--accent)]', 'text-gray-700');
+            });
+            
+            const overlay = document.getElementById('damage-overlay');
+            overlay.style.opacity = '1';
+            document.body.classList.add('screen-shake');
+            setTimeout(() => {
+                overlay.style.opacity = '0';
+                document.body.classList.remove('screen-shake');
+            }, 400);
+        }
+
+        function updateUI() {
+            document.getElementById('page-num').innerText = (currentSlide + 1).toString().padStart(2, '0');
+            document.getElementById('total-pages').innerText = totalSlides;
+            
+            const prog = document.getElementById('lcd-prog');
+            if(totalSlides > 1) prog.style.width = `${(currentSlide / (totalSlides - 1)) * 100}%`;
+            
+            document.getElementById('btn-prev').disabled = currentSlide === 0;
+            document.getElementById('btn-next').disabled = currentSlide === totalSlides - 1;
+
+            const iframes = document.querySelectorAll('iframe');
+            iframes.forEach(iframe => { const src = iframe.src; iframe.src = src; });
+            const mainArea = document.querySelector('main');
+            if(mainArea) mainArea.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToSlide(i) {
+            if (i < 0 || i >= totalSlides) return;
+            slides.forEach(s => s.classList.remove('active'));
+            currentSlide = i;
+            slides[currentSlide].classList.add('active');
+            updateUI();
+        }
+
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+        window.nextSlide = nextSlide; window.prevSlide = prevSlide; window.goToSlide = goToSlide;
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight') nextSlide();
+            if(e.key === 'ArrowLeft') prevSlide();
+        });
+
+        function toggleNotepad() {
+            document.getElementById('notepad-panel').classList.toggle('translate-x-full');
+            document.getElementById('overlay-dark').classList.toggle('hidden');
+        }
+
+        function addNoteTimestamp() {
+            const ta = document.getElementById('whiteboard-textarea');
+            ta.value += `\n[ LVL ${currentSlide + 1} LOG ]\n> `;
+            ta.focus();
+        }
+        function clearWhiteboard() {
+            if(confirm("Wipe all player data?")) document.getElementById('whiteboard-textarea').value = '';
+        }
+        function downloadNotes() {
+            const text = document.getElementById('whiteboard-textarea').value;
+            if(!text.trim()) return alert("No data to export.");
+            const blob = new Blob([text], { type: 'text/plain' });
+            const anchor = document.createElement('a');
+            anchor.download = `SOLO_LEVELING_LOGS_${new Date().toISOString().split('T')[0]}.txt`;
+            anchor.href = window.URL.createObjectURL(blob);
+            anchor.click();
+        }
+
+        function triggerPraise(main, icon) {
+            const popup = document.getElementById('praise-popup');
+            document.getElementById('praise-text').innerText = main;
+            document.getElementById('praise-icon').innerText = icon;
+            popup.classList.remove('hidden', 'toast-anim');
+            void popup.offsetWidth;
+            popup.classList.add('toast-anim');
+            setTimeout(() => popup.classList.add('hidden'), 2500);
+        }
+
+        // --- MATCHING GAME ---
+        let selectedWord = null; let matchCount = 0;
+        function handleMatchSelect(btn, type) {
+            if(btn.classList.contains('matched')) return;
+            if(type === 'word') {
+                document.querySelectorAll('.word-btn').forEach(b => { if(!b.classList.contains('matched')) b.classList.remove('selected'); });
+                btn.classList.add('selected'); selectedWord = btn;
+            } else if (type === 'def' && selectedWord) {
+                if(btn.dataset.match === selectedWord.dataset.match) {
+                    btn.classList.add('matched'); selectedWord.classList.add('matched', 'bg-[rgba(16,185,129,0.1)]', 'border-[#10b981]'); selectedWord.classList.remove('selected');
+                    selectedWord = null; matchCount++; addXP(200);
+                    if(matchCount === 4) {
+                        document.getElementById('lex-success').classList.remove('hidden');
+                        triggerPraise('ALL SKILLS UNLOCKED', '🔓');
+                    }
+                } else {
+                    btn.classList.add('error-shake', 'border-red-500', 'text-red-500'); takeDamage();
+                    setTimeout(() => btn.classList.remove('error-shake', 'border-red-500', 'text-red-500'), 400);
+                }
+            }
+        }
+
+        // --- SYSTEM AWAKENING (WOW FACTOR) ---
+        function triggerSystemAwakening() {
+            if (isAwakened) { nextSlide(); return; }
+            document.getElementById('awaken-btn').disabled = true;
+            const overlay = document.getElementById('awaken-layer');
+            overlay.classList.add('awaken-active');
+            
+            setTimeout(() => {
+                document.body.classList.add('theme-dungeon');
+                document.getElementById('header-title').innerText = "BOSS ROOM";
+                document.getElementById('header-title').classList.replace('text-[var(--accent)]', 'text-white');
+                isAwakened = true;
+            }, 1500);
+
+            setTimeout(() => { nextSlide(); overlay.classList.remove('awaken-active'); }, 4000);
+        }
+
+        // --- MULTIPLE CHOICE (SYSTEM ERROR) ---
+        function checkMultipleChoice(btn, isCorrect, qNum) {
+            const fb = document.getElementById(`mc-feedback-${qNum}`);
+            fb.classList.remove('hidden');
+            if(isCorrect) {
+                fb.innerText = ">> SYSTEM RESTORED. CORRECT.";
+                fb.className = "mt-8 text-lg font-bold font-ui uppercase tracking-widest text-[var(--accent)]";
+                triggerPraise("CORRECT!", "✔️"); addXP(300);
+            } else {
+                fb.innerText = ">> CRITICAL ERROR. INCORRECT.";
+                fb.className = "mt-8 text-lg font-bold font-ui uppercase tracking-widest text-red-500";
+                takeDamage();
+            }
+        }
+
+        // --- TARGET SCAN ---
+        function checkScan(btn, isCorrect) {
+            const fb = document.getElementById('scan-feedback');
+            fb.classList.remove('hidden');
+            if(isCorrect) {
+                fb.innerText = ">> SCAN VERIFIED. HE MUST BE A SUPERHERO.";
+                fb.className = "mt-6 text-lg font-bold text-green-500";
+                triggerPraise('CORRECT LOG!', '🛡️'); addXP(300);
+            } else {
+                fb.innerText = ">> ERROR. SCAN UNMATCHED.";
+                fb.className = "mt-6 text-lg font-bold text-red-500";
+                takeDamage();
+            }
+        }
+
+        // --- GRAMMAR LEVER ---
+        function toggleGrammarLever() {
+            const isChecked = document.getElementById('grammar-lever').checked;
+            const sentenceText = document.getElementById('grammar-sentence-text');
+            const leverBox = document.getElementById('lever-box');
+            if(isChecked) {
+                sentenceText.innerHTML = '"If I drink this potion, I will recover HP."<br><span class="text-sm font-normal text-gray-400 mt-2 block">(I am planning to do this in the future)</span>';
+                leverBox.classList.replace('border-gray-800', 'border-[var(--accent)]');
+                leverBox.classList.add('shadow-[0_0_20px_var(--accent-glow)]');
+                triggerPraise("FUTURE PREDICTED", "🔮"); addXP(50);
+            } else {
+                sentenceText.innerHTML = '"If you drink a potion, you recover HP."<br><span class="text-sm font-normal text-gray-500 mt-2 block">(This is always true in the game)</span>';
+                leverBox.classList.replace('border-[var(--accent)]', 'border-gray-800');
+                leverBox.classList.remove('shadow-[0_0_20px_var(--accent-glow)]');
+            }
+        }
+
+        // --- SENTENCE BUILDER ---
+        function moveBuilderWord(btn) {
+            const drop = document.getElementById('dropzone');
+            const bank = document.getElementById('wordbank');
+            if(btn.parentElement.id === 'wordbank') {
+                btn.classList.replace('bg-gray-800', 'bg-[var(--panel-bg)]');
+                drop.appendChild(btn);
+            } else {
+                btn.classList.replace('bg-[var(--panel-bg)]', 'bg-gray-800');
+                bank.appendChild(btn);
+            }
+        }
+
+        function checkBuilder() {
+            const drop = document.getElementById('dropzone');
+            const words = Array.from(drop.children).map(c => c.innerText).join(' ');
+            const fb = document.getElementById('builder-feedback');
+            fb.classList.remove('hidden');
+            if(words === "If we defeat the boss , we will survive" || words === "we will survive If we defeat the boss ,") {
+                fb.innerText = ">> CODE COMPILED SUCCESSFULLY."; fb.className = "mt-6 font-bold text-xl font-ui uppercase tracking-widest text-center text-[var(--accent)]";
+                triggerPraise('COMPILED!', '💻'); addXP(500);
+            } else {
+                fb.innerText = ">> SYNTAX ERROR. TRY AGAIN."; fb.className = "mt-6 font-bold text-xl font-ui uppercase tracking-widest text-center text-red-500";
+                takeDamage();
+            }
+        }
+
+        // --- RAPID FIRE TIMER ---
+        let rapidInterval;
+        function startRapidFire() {
+            const timerEl = document.getElementById('rapid-timer');
+            const btn = document.getElementById('rapid-btn');
+            btn.disabled = true; btn.innerText = "COMBAT ACTIVE";
+            let timeLeft = 15;
+            timerEl.classList.remove('danger');
+            
+            clearInterval(rapidInterval);
+            rapidInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.innerText = timeLeft;
+                if(timeLeft <= 5) timerEl.classList.add('danger');
+                if(timeLeft <= 0) {
+                    clearInterval(rapidInterval);
+                    timerEl.innerText = "0";
+                    btn.disabled = false; btn.innerText = "RETRY";
+                    triggerPraise("TIME'S UP!", "⏱️"); takeDamage();
+                }
+            }, 1000);
+        }
+
+        // --- VOICE NOTE SIMULATOR ---
+        function startVoiceSim() {
+            const button = document.getElementById('rec-button');
+            const progress = document.getElementById('voice-progress');
+            const timer = document.getElementById('voice-timer');
+            button.classList.add('record-pulse');
+            triggerPraise("RECORDING...", "🎙️");
+
+            let currentSecond = 45;
+            progress.style.width = '100%';
+            
+            const interval = setInterval(() => {
+                currentSecond--;
+                timer.innerText = `00:${currentSecond.toString().padStart(2, '0')}`;
+                if (currentSecond <= 0) {
+                    clearInterval(interval);
+                    button.classList.remove('record-pulse');
+                    triggerPraise("TRANSMISSION SENT", "📡"); addXP(400);
+                }
+            }, 1000);
+        }
+
+        // --- COMBAT TRIAL ROULETTE ---
+        let systemQuestions = [
+            "If you entered a C-Rank Gate right now, what weapon would you take?",
+            "If the System asked you to run 10km under a penalty threat, would you do it?",
+            "If a giant stone statue smiled at you inside a dungeon, what would you do?",
+            "If you met a healer who was badly injured, would you save her first?",
+            "If you had the power to 'Arise' one real historical figure, who would it be?",
+            "If your daily quest offered you a stat upgrade, would you choose Strength or Agility?"
+        ];
+
+        function spinRoulette() {
+            const display = document.getElementById('roulette-display');
+            const btn = document.getElementById('roulette-btn');
+            const counter = document.getElementById('roulette-counter');
+            
+            if (systemQuestions.length === 0) {
+                display.innerText = "All trials completed! Excellent work, Hunter.";
+                display.classList.remove('text-gray-500');
+                display.classList.add('text-[var(--accent)]');
+                btn.disabled = true;
+                btn.innerText = "TRIALS CLEARED";
+                return;
+            }
+
+            btn.disabled = true;
+            display.classList.remove('text-[var(--accent)]', 'text-white');
+            display.classList.add('text-gray-500');
+
+            // Shuffle animation
+            let shuffleCount = 0;
+            const interval = setInterval(() => {
+                display.innerText = systemQuestions[Math.floor(Math.random() * systemQuestions.length)];
+                shuffleCount++;
+                if (shuffleCount > 15) {
+                    clearInterval(interval);
+                    // Final Selection
+                    const randomIndex = Math.floor(Math.random() * systemQuestions.length);
+                    display.innerText = systemQuestions[randomIndex];
+                    systemQuestions.splice(randomIndex, 1); // Remove from array
+                    
+                    // UI Update
+                    display.classList.add('text-white');
+                    display.classList.remove('text-gray-500');
+                    counter.innerText = `${systemQuestions.length} System Challenges Left`;
+                    btn.disabled = false;
+                    triggerPraise('CHALLENGE GENERATED!', '🎲');
+                    addXP(100);
+                }
+            }, 60);
+        }
+
+        // --- RATING ---
+        function rate(n) {
+            const drops = document.querySelectorAll('.rank-rating');
+            const colors = ['text-gray-700', 'text-gray-700', 'text-[var(--accent)]', 'text-purple-500', 'text-yellow-500'];
+            
+            drops.forEach((d, i) => {
+                d.className = `rank-rating text-3xl md:text-5xl font-black font-epic transition-colors ${i === n-1 ? colors[n-1] + ' scale-125 drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]' : 'text-gray-700 hover:text-white'}`;
+            });
+            document.getElementById('rat-hub').classList.remove('hidden');
+            const ranks = ['E', 'D', 'C', 'B', 'S'];
+            document.getElementById('rat-hub').innerHTML = `> RANK <span class="text-white mx-2 font-black text-2xl font-epic">${ranks[n-1]}</span> ASSIGNED.`;
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
